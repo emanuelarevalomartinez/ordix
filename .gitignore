@@ -65,3 +65,9 @@ alembic/versions/*.py.bak
 
 # Local Kafka logs
 kafka-logs/
+
+### Db ###
+ordix-db/
+
+### PgAdmin ###
+ordix-pgadmin/

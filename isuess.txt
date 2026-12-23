@@ -1,0 +1,5 @@
+
+
+separar los errores globales del main.py 
+
+revisar los exports de las rutas para saber si hay que separarlas en archivos aparte
