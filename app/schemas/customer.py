@@ -1,3 +1,4 @@
+import uuid
 from pydantic import BaseModel, EmailStr, Field
 
 class CustomerCreate(BaseModel):
@@ -9,7 +10,7 @@ class CustomerUpdate(BaseModel):
     email: EmailStr | None = None
 
 class CustomerResponse(BaseModel):
-    id: int
+    id: uuid.UUID
     name: str
     email: str
     model_config = {"from_attributes": True}

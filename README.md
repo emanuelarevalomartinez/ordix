@@ -1,5 +1,25 @@
 # Ordix
 
+Backend for the **Ordix** project built with Python and SQLAlchemy, using Alembic for database schema version control.
+
+## Requirements
+
+- Python 3.10+
+- Database (PostgreSQL recommended)
+- Environment variables configured (see `.env.example`)
+
+## Installation
+
+```bash
+python -m venv venv
+source venv/bin/activate      # Linux/macOS
+# venv\Scripts\activate       # Windows
+```
+
+```bash
+pip install -r requirements.txt
+```
+
 ## Comando to migrate database with alembric
 
 ```bash
@@ -12,4 +32,10 @@ alembic revision --autogenerate -m "Message"
 
 ```bash
 alembic upgrade head
+```
+
+## Run the project
+
+```bash
+uvicorn app.main:app --reload --port 8000
 ```
