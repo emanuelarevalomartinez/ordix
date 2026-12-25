@@ -10,10 +10,21 @@ Backend for the **Ordix** project built with Python and SQLAlchemy, using Alembi
 
 ## Installation
 
+### linux
+```bash
+python3 -m venv venv
+source venv/bin/activate
+```
+
+### windows
 ```bash
 python -m venv venv
-source venv/bin/activate      # Linux/macOS
-# venv\Scripts\activate       # Windows
+venv\Scripts\activate
+```
+
+### if requirement does not exist
+```bash
+pip freeze > requirements.txt
 ```
 
 ```bash
@@ -38,4 +49,10 @@ alembic upgrade head
 
 ```bash
 uvicorn app.main:app --reload --port 8000
+```
+
+
+### In linux give permision to all services to databases
+```bash
+sudo chown -R 5050:5050 ./ordix-pgadmin
 ```

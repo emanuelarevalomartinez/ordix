@@ -23,7 +23,7 @@ MANIFEST
 # ===== Environment variables / secrets =====
 .env
 .env.*
-!.env.example
+!.env.template
 
 # ===== Testing / linting / type-checking caches =====
 .pytest_cache/
@@ -66,8 +66,7 @@ alembic/versions/*.py.bak
 # Local Kafka logs
 kafka-logs/
 
-### Db ###
-ordix-db/
-
 ### PgAdmin ###
 ordix-pgadmin/
+
+app/

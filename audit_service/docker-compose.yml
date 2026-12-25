@@ -1,0 +1,39 @@
+name: ordix-audit-service-backend
+
+services:
+
+#  ordix-audit-service-api:
+#    build:
+#      context: .
+#      dockerfile: Dockerfile
+#    container_name: ordix-audit-service-api-container
+#    environment:
+#      DATABASE_URL: ${DATABASE_URL}
+#    ports:
+#      - "${PORT}:8000"
+#    depends_on:
+#      - ordix-audit-service-postgres-db
+#    networks:
+#      - ordix-audit-service-network
+#      - ordix-shared-network
+
+  ordix-audit-service-postgres-db:
+    image: postgres:16
+    container_name: ordix-audit-service-postgres-db-container
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - ./ordix-audit-service-db:/var/lib/postgresql/data
+    ports:
+      - "${POSTGRES_HOST_PORT}:5432"
+    networks:
+      - ordix-audit-service-network
+      - ordix-shared-network
+
+networks:
+  ordix-audit-service-network:
+    driver: bridge
+  ordix-shared-network:
+    name: ordix-shared-network
