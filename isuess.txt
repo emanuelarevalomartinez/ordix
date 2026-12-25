@@ -3,3 +3,9 @@
 separar los errores globales del main.py 
 
 revisar los exports de las rutas para saber si hay que separarlas en archivos aparte
+
+escribir bien el readme del proyecto incluir la version especifica del python y el venv a utilizar como minimo
+
+mirar la carpeta app como codigo de ejemplo y luego de borrarla quitarla del gitignore
+
+finalmente poner toda la api dentro del docker compose y probarlo junto con el docker file de cada proyecto
