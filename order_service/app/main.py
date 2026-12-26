@@ -22,13 +22,19 @@ async def lifespan(app: FastAPI):
     # Shutdown
     await kafka_producer.stop()
     logger.info("order-service stopped")
+    
+
+def create_app() -> FastAPI:
+    app = FastAPI(
+        title="order-service",
+        version="1.0.0",
+        lifespan=lifespan,
+    )
+
+    register_exception_handlers(app)
+    app.include_router(api_router)
+
+    return app
 
 
-app = FastAPI(
-    title="order-service",
-    version="1.0.0",
-    lifespan=lifespan,
-)
-
-register_exception_handlers(app)
-app.include_router(api_router)
+app = create_app()

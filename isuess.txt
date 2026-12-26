@@ -1,11 +1,16 @@
 
 
-separar los errores globales del main.py 
-
-revisar los exports de las rutas para saber si hay que separarlas en archivos aparte
-
 escribir bien el readme del proyecto incluir la version especifica del python y el venv a utilizar como minimo
 
-mirar la carpeta app como codigo de ejemplo y luego de borrarla quitarla del gitignore
+seguir con la implementacion del consumer de inventory_service para recibir lo que order_service despacha en el evento de kafka
+
+conectar el evento y la creacion u utilizacion de la tabla de order_service para cuando falla el evento de kafka y se guarde en base de datos la informacion 
+
+
+// opcional al final
 
 finalmente poner toda la api dentro del docker compose y probarlo junto con el docker file de cada proyecto
+
+crear un gateway para toda la comunicacion
+
+comunicar los servicios con grpc
