@@ -4,6 +4,7 @@ include:
   - ./audit_service/docker-compose.yml
   - ./inventory_service/docker-compose.yml
   - ./order_service/docker-compose.yml
+  - ./infrastructure/kafka/docker-compose.yml
 
 services:
   ordix-pgadmin:

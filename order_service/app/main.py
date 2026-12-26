@@ -1,13 +1,34 @@
+import logging
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 
-app = FastAPI(title="order-service")
+from app.api.routes.router import api_router
+from app.core.exception_handlers import register_exception_handlers
+from app.kafka.producer import kafka_producer
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 
-@app.get("/")
-async def root():
-    return {"message": "Hello World"}
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup
+    await kafka_producer.start()
+    logger.info("order-service started")
+
+    yield
+
+    # Shutdown
+    await kafka_producer.stop()
+    logger.info("order-service stopped")
 
 
-@app.get("/health")
-async def health():
-    return {"status": "ok"}
+app = FastAPI(
+    title="order-service",
+    version="1.0.0",
+    lifespan=lifespan,
+)
+
+register_exception_handlers(app)
+app.include_router(api_router)
