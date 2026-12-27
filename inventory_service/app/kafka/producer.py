@@ -1,8 +1,10 @@
+import asyncio
 import json
 import logging
 from typing import Any
 
 from aiokafka import AIOKafkaProducer
+from opentelemetry import propagate
 
 from app.core.config import settings
 
@@ -13,22 +15,51 @@ class KafkaProducer:
 
     def __init__(self) -> None:
         self._producer: AIOKafkaProducer | None = None
+        self._connect_task: asyncio.Task[None] | None = None
+        self._stopping = False
+
+    @property
+    def is_ready(self) -> bool:
+        return self._producer is not None
 
     async def start(self) -> None:
-        self._producer = AIOKafkaProducer(
-            bootstrap_servers=settings.kafka_bootstrap_servers,
-            value_serializer=lambda v: json.dumps(v).encode("utf-8"),
-            key_serializer=lambda k: k.encode("utf-8") if k else None,
-            acks="all",
-            enable_idempotence=True,
-        )
-        await self._producer.start()
-        logger.info(
-            "Kafka producer started (bootstrap=%s)",
-            settings.kafka_bootstrap_servers,
-        )
+        self._stopping = False
+        self._connect_task = asyncio.create_task(self._connect_loop())
+
+    async def _connect_loop(self) -> None:
+        while not self._stopping:
+            try:
+                producer = AIOKafkaProducer(
+                    bootstrap_servers=settings.kafka_bootstrap_servers,
+                    value_serializer=lambda v: json.dumps(v).encode("utf-8"),
+                    key_serializer=lambda k: k.encode("utf-8") if k else None,
+                    acks="all",
+                    enable_idempotence=True,
+                )
+                await producer.start()
+                self._producer = producer
+                logger.info(
+                    "Kafka producer started (bootstrap=%s)",
+                    settings.kafka_bootstrap_servers,
+                )
+                return
+            except Exception:
+                logger.exception(
+                    "Kafka producer failed to connect, retrying in 5s"
+                )
+                await asyncio.sleep(5)
 
     async def stop(self) -> None:
+        self._stopping = True
+
+        if self._connect_task is not None:
+            self._connect_task.cancel()
+            try:
+                await self._connect_task
+            except asyncio.CancelledError:
+                pass
+            self._connect_task = None
+
         if self._producer is not None:
             await self._producer.stop()
             self._producer = None
@@ -42,7 +73,21 @@ class KafkaProducer:
     ) -> None:
         if self._producer is None:
             raise RuntimeError("Kafka producer not started")
-        await self._producer.send_and_wait(topic, value=value, key=key)
+
+        carrier: dict[str, str] = {}
+        propagate.inject(carrier)
+
+        kafka_headers = [
+            (k, v.encode("utf-8") if isinstance(v, str) else v)
+            for k, v in carrier.items()
+        ]
+
+        await self._producer.send_and_wait(
+            topic,
+            value=value,
+            key=key,
+            headers=kafka_headers,
+        )
         logger.info("Event published topic=%s key=%s", topic, key)
 
 

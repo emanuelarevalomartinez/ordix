@@ -1,0 +1,19 @@
+name: ordix-jaeger
+
+services:
+  jaeger:
+      image: jaegertracing/all-in-one:1.76.0
+      container_name: ordix-jaeger-container
+      hostname: jaeger
+      ports:
+        - "${JAEGER_UI_EXTERNAL_PORT}:16686"
+        - "${JAEGER_OTLP_GRPC_EXTERNAL_PORT}:4317"
+        - "${JAEGER_OTLP_HTTP_EXTERNAL_PORT}:4318"
+      environment:
+        COLLECTOR_OTLP_ENABLED: "true"
+      networks:
+        - ordix-shared-network
+
+networks:
+  ordix-shared-network:
+    name: ordix-shared-network

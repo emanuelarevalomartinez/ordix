@@ -11,6 +11,8 @@ from app.models.order import Order
 from app.schemas.order import OrderCreate
 from app.schemas.events import OrderCreatedEvent
 from app.kafka.producer import kafka_producer
+from app.models.order_event_outbox import OrderEventOutbox
+from app.enums.order_event_type import OrderEventType
 
 logger = logging.getLogger(__name__)
 
@@ -25,10 +27,7 @@ async def create_order(db: AsyncSession, data: OrderCreate) -> Order:
     )
     
     db.add(order)
-    await db.commit()
-    await db.refresh(order)
-    
-    logger.info("Order created id=%s sku=%s qty=%s", order.id, order.sku, order.quantity)
+    await db.flush()
     
     event = OrderCreatedEvent(
         occurred_at=datetime.now(timezone.utc),
@@ -39,11 +38,18 @@ async def create_order(db: AsyncSession, data: OrderCreate) -> Order:
         status=order.status,
     )
     
-    await kafka_producer.send(
-        topic=settings.kafka_topic_order_created,
-        value=event.model_dump(mode="json"),
-        key=str(order.id),
+    outbox = OrderEventOutbox(
+        aggregate_id=order.id,
+        event_type=OrderEventType.ORDER_CREATED,
+        payload=event.model_dump(mode="json"),
+        published=False,
     )
+    db.add(outbox)
+    
+    await db.commit()
+    await db.refresh(order)
+    
+    logger.info("Order created id=%s sku=%s qty=%s", order.id, order.sku, order.quantity)
     
     return order
 
