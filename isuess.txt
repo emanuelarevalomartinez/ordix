@@ -2,7 +2,7 @@
 
 escribir bien el readme del proyecto incluir la version especifica del python y el venv a utilizar como minimo
 
-seguir con la implementacion del consumer de inventory_service para recibir lo que order_service despacha en el evento de kafka
+limpiar los topics de kafka cuando se consuma el mensaje de todos los servicios o en un tiempo prudencial
 
 conectar el evento y la creacion u utilizacion de la tabla de order_service para cuando falla el evento de kafka y se guarde en base de datos la informacion 
 

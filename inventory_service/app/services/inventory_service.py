@@ -61,16 +61,7 @@ async def deduct_stock(
     sku: str,
     quantity: int,
 ) -> tuple[bool, int]:
-    """
-    Intenta descontar stock de forma atómica.
 
-    Returns:
-        (deducted, remaining_or_available)
-        - deducted=True  -> remaining_or_available es el stock restante
-        - deducted=False -> remaining_or_available es el stock disponible actual
-    """
-
-    # 1. Idempotencia
     already = await db.scalar(
         select(ProcessedEvent.event_id).where(
             ProcessedEvent.event_id == event_id
@@ -85,9 +76,8 @@ async def deduct_stock(
         logger.info(
             "Event already processed event_id=%s sku=%s", event_id, sku
         )
-        return (False, current or 0)
+        return (False, current or 0, True)
 
-    # 2. UPDATE condicional atómico
     stmt = (
         update(InventoryItem)
         .where(InventoryItem.sku == sku)
@@ -98,7 +88,6 @@ async def deduct_stock(
     remaining = await db.scalar(stmt)
 
     if remaining is None:
-        # Stock insuficiente o SKU inexistente
         item_exists = await db.scalar(
             select(InventoryItem.id).where(InventoryItem.sku == sku)
         )
@@ -132,9 +121,8 @@ async def deduct_stock(
             sku,
             available,
         )
-        return (False, available)
+        return (False, available, False)
 
-    # 3. Éxito: movimiento + processed_event en la misma transacción
     db.add(
         InventoryMovement(
             sku=sku,
@@ -159,4 +147,4 @@ async def deduct_stock(
         remaining,
     )
 
-    return (True, remaining)
+    return (True, remaining, False)
