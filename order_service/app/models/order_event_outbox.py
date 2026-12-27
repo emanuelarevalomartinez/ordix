@@ -42,6 +42,11 @@ class OrderEventOutbox(Base):
         nullable=False,
     )
 
+    trace_context: Mapped[dict | None] = mapped_column(
+        JSONB,
+        nullable=True,
+    )
+
     published: Mapped[bool] = mapped_column(
         Boolean,
         nullable=False,

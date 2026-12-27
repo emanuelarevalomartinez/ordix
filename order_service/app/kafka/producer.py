@@ -4,7 +4,8 @@ import logging
 from typing import Any
 
 from aiokafka import AIOKafkaProducer
-from opentelemetry import propagate
+from opentelemetry import propagate, trace
+from opentelemetry.trace import SpanKind
 
 from app.core.config import settings
 
@@ -74,20 +75,30 @@ class KafkaProducer:
         if self._producer is None:
             raise RuntimeError("Kafka producer not started")
 
-        carrier: dict[str, str] = {}
-        propagate.inject(carrier)
+        tracer = trace.get_tracer(__name__)
+        with tracer.start_as_current_span(
+            f"publish {topic}",
+            kind=SpanKind.PRODUCER,
+            attributes={
+                "messaging.system": "kafka",
+                "messaging.destination.name": topic,
+                "messaging.message.key": key or "",
+            },
+        ):
+            carrier: dict[str, str] = {}
+            propagate.inject(carrier)
 
-        kafka_headers = [
-            (k, v.encode("utf-8") if isinstance(v, str) else v)
-            for k, v in carrier.items()
-        ]
+            kafka_headers = [
+                (k, v.encode("utf-8") if isinstance(v, str) else v)
+                for k, v in carrier.items()
+            ]
 
-        await self._producer.send_and_wait(
-            topic,
-            value=value,
-            key=key,
-            headers=kafka_headers,
-        )
+            await self._producer.send_and_wait(
+                topic,
+                value=value,
+                key=key,
+                headers=kafka_headers,
+            )
         logger.info("Event published topic=%s key=%s", topic, key)
 
 

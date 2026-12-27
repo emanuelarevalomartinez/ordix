@@ -4,7 +4,8 @@ escribir bien el readme del proyecto incluir la version especifica del python y 
 
 limpiar los topics de kafka cuando se consuma el mensaje de todos los servicios o en un tiempo prudencial
 
-conectar el evento y la creacion u utilizacion de la tabla de order_service para cuando falla el evento de kafka y se guarde en base de datos la informacion 
+
+incluir el consumo del evento de order.create del servicio de order_service en el servicio de audit_service
 
 
 // opcional al final

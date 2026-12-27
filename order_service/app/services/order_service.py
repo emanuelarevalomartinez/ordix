@@ -4,6 +4,8 @@ import uuid
 from sqlalchemy.ext.asyncio import AsyncSession
 from datetime import datetime, timezone
 
+from opentelemetry import propagate
+
 from app.core.config import settings
 from app.enums.order_status import OrderStatus
 from app.core.exceptions import NotFoundError
@@ -38,10 +40,14 @@ async def create_order(db: AsyncSession, data: OrderCreate) -> Order:
         status=order.status,
     )
     
+    trace_context: dict[str, str] = {}
+    propagate.inject(trace_context)
+
     outbox = OrderEventOutbox(
         aggregate_id=order.id,
         event_type=OrderEventType.ORDER_CREATED,
         payload=event.model_dump(mode="json"),
+        trace_context=trace_context or None,
         published=False,
     )
     db.add(outbox)

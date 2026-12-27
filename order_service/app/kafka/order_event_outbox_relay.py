@@ -4,6 +4,8 @@ from datetime import datetime, timezone
 
 from sqlalchemy import select
 
+from opentelemetry import context, propagate
+
 from app.core.config import settings
 from app.core.database import async_session
 from app.kafka.producer import kafka_producer
@@ -26,11 +28,16 @@ async def order_event_outbox_relay_loop() -> None:
                 rows = result.scalars().all()
 
                 for row in rows:
-                    await kafka_producer.send(
-                        topic=settings.kafka_topic_order_created,
-                        value=row.payload,
-                        key=str(row.aggregate_id),
-                    )
+                    trace_ctx = propagate.extract(row.trace_context or {})
+                    token = context.attach(trace_ctx)
+                    try:
+                        await kafka_producer.send(
+                            topic=settings.kafka_topic_order_created,
+                            value=row.payload,
+                            key=str(row.aggregate_id),
+                        )
+                    finally:
+                        context.detach(token)
                     row.published = True
                     row.published_at = datetime.now(timezone.utc)
 

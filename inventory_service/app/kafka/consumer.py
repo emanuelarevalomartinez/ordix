@@ -5,7 +5,8 @@ from datetime import datetime, timezone
 from typing import Any
 
 from aiokafka import AIOKafkaConsumer
-from opentelemetry import context, propagate
+from opentelemetry import propagate, trace
+from opentelemetry.trace import SpanKind, Status, StatusCode
 
 from app.core.config import settings
 from app.core.database import async_session
@@ -97,24 +98,35 @@ class KafkaConsumer:
 
     async def _consume_loop(self) -> None:
         assert self._consumer is not None
+        tracer = trace.get_tracer(__name__)
         try:
             async for msg in self._consumer:
                 ctx = extract_context_from_headers(msg.headers)
-                token = context.attach(ctx)
 
                 succeeded = False
-                try:
-                    await self._handle_message(msg.value)
-                    succeeded = True
-                except Exception:
-                    logger.exception(
-                        "Error handling message topic=%s partition=%s offset=%s",
-                        msg.topic,
-                        msg.partition,
-                        msg.offset,
-                    )
-                finally:
-                    context.detach(token)
+                with tracer.start_as_current_span(
+                    f"consume {msg.topic}",
+                    context=ctx,
+                    kind=SpanKind.CONSUMER,
+                    attributes={
+                        "messaging.system": "kafka",
+                        "messaging.destination.name": msg.topic,
+                        "messaging.kafka.partition": msg.partition,
+                        "messaging.kafka.offset": msg.offset,
+                    },
+                ) as span:
+                    try:
+                        await self._handle_message(msg.value)
+                        succeeded = True
+                    except Exception as exc:
+                        logger.exception(
+                            "Error handling message topic=%s partition=%s offset=%s",
+                            msg.topic,
+                            msg.partition,
+                            msg.offset,
+                        )
+                        span.record_exception(exc)
+                        span.set_status(Status(StatusCode.ERROR, str(exc)))
 
                 if succeeded:
                     await self._consumer.commit()
