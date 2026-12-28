@@ -38,6 +38,10 @@ alembic init alembic
 ```
 
 ```bash
+alembic init -t async migrations
+```
+
+```bash
 alembic revision --autogenerate -m "Message"
 ```
 

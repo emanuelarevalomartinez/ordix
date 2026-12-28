@@ -94,7 +94,7 @@ class KafkaConsumer:
         if self._consumer is not None:
             await self._consumer.stop()
             self._consumer = None
-            logger.info("Kafka consumer stopped")
+            logger.info("Inventory Kafka consumer stopped")
 
     async def _consume_loop(self) -> None:
         assert self._consumer is not None
