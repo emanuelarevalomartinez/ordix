@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.api.routes.router import api_router
+from app.graphql.router import graphql_router
 from app.core.exception_handlers import register_exception_handlers
 from app.core.telemetry import configure_telemetry
 # from app.kafka.producer import kafka_producer
@@ -38,6 +39,7 @@ def create_app() -> FastAPI:
 
     register_exception_handlers(app)
     app.include_router(api_router)
+    app.include_router(graphql_router, prefix="/graphql")
     configure_telemetry(app)
 
     return app
