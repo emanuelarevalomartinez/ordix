@@ -2,16 +2,8 @@
 
 escribir bien el readme del proyecto incluir la version especifica del python y el venv a utilizar como minimo
 
-limpiar los topics de kafka cuando se consuma el mensaje de todos los servicios o en un tiempo prudencial
-
-
-incluir el consumo del evento de order.create del servicio de order_service en el servicio de audit_service
-
-
-// opcional al final
+incluir el readme de todos los servicios
 
 finalmente poner toda la api dentro del docker compose y probarlo junto con el docker file de cada proyecto
 
-crear un gateway para toda la comunicacion
-
-comunicar los servicios con grpc
+incluir keycloack como servicio asi como la validacion de los tokens dentro de cada servicio

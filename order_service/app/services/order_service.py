@@ -10,7 +10,6 @@ from app.core.config import settings
 from app.enums.order_status import OrderStatus
 from app.core.exceptions import NotFoundError
 from app.models.order import Order
-from app.schemas.order import OrderCreate
 from app.schemas.events import OrderCreatedEvent
 from app.kafka.producer import kafka_producer
 from app.models.order_event_outbox import OrderEventOutbox
@@ -19,12 +18,18 @@ from app.enums.order_event_type import OrderEventType
 logger = logging.getLogger(__name__)
 
 
-async def create_order(db: AsyncSession, data: OrderCreate) -> Order:
+async def create_order(
+    db: AsyncSession,
+    *,
+    customer_id: str,
+    sku: str,
+    quantity: int,
+) -> Order:
     
     order = Order(
-        customer_id=data.customer_id,
-        sku=data.sku,
-        quantity=data.quantity,
+        customer_id=customer_id,
+        sku=sku,
+        quantity=quantity,
         status=OrderStatus.PENDING,
     )
     

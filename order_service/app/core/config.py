@@ -1,6 +1,15 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+
 class Settings(BaseSettings):
+
+    # Service
+    host: str
+    port: int
+
+    # gRPC
+    grpc_host: str
+    grpc_port: int
 
     # Kafka
     kafka_bootstrap_servers: str

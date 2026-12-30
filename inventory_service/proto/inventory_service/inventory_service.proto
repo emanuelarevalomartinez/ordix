@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package inventory_service.v1;
+
+import "google/protobuf/timestamp.proto";
+
+service InventoryService {
+  rpc CreateInventory(CreateInventoryRequest) returns (InventoryResponse);
+  rpc GetInventory(GetInventoryRequest) returns (InventoryResponse);
+}
+
+message CreateInventoryRequest {
+  string sku = 1;
+  int32 available_quantity = 2;
+}
+
+message GetInventoryRequest {
+  string sku = 1;
+}
+
+message InventoryResponse {
+  string id = 1;
+  string sku = 2;
+  int32 available_quantity = 3;
+  int32 reserved_quantity = 4;
+  google.protobuf.Timestamp updated_at = 5;
+}

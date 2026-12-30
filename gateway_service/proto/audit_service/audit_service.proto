@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+package audit_service.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+
+service AuditService {
+  rpc GetEventsByOrder(GetEventsByOrderRequest) returns (AuditEventsResponse);
+  rpc GetEventsByTimeRange(GetEventsByTimeRangeRequest) returns (AuditEventsResponse);
+}
+
+message GetEventsByOrderRequest {
+  string order_id = 1;
+}
+
+message GetEventsByTimeRangeRequest {
+  google.protobuf.Timestamp from_time = 1;
+  google.protobuf.Timestamp to_time = 2;
+}
+
+message AuditEvent {
+  string id = 1;
+  string event_id = 2;
+  string event_type = 3;
+  string order_id = 4;
+  string sku = 5;
+  int32 quantity = 6;
+  google.protobuf.Struct payload = 7;
+  string trace_id = 8;
+  google.protobuf.Timestamp occurred_at = 9;
+  google.protobuf.Timestamp recorded_at = 10;
+}
+
+message AuditEventsResponse {
+  repeated AuditEvent events = 1;
+}

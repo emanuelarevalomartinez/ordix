@@ -4,9 +4,8 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api.routes.router import api_router
-from app.core.exception_handlers import register_exception_handlers
 from app.core.telemetry import configure_telemetry
+from app.grpc.server import start_grpc_server, stop_grpc_server
 from app.kafka.producer import kafka_producer
 from app.kafka.order_event_outbox_relay import order_event_outbox_relay_loop
 
@@ -18,6 +17,7 @@ logger = logging.getLogger(__name__)
 async def lifespan(app: FastAPI):
     # Startup
     await kafka_producer.start()
+    grpc_server = await start_grpc_server()
     logger.info("order-service started")
 
     relay_task = asyncio.create_task(order_event_outbox_relay_loop())
@@ -33,6 +33,7 @@ async def lifespan(app: FastAPI):
     logger.info("Outbox relay stopped")
 
     # Shutdown
+    await stop_grpc_server(grpc_server)
     await kafka_producer.stop()
     logger.info("order-service stopped")
 
@@ -44,8 +45,6 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
-    register_exception_handlers(app)
-    app.include_router(api_router)
     configure_telemetry(app)
 
     return app

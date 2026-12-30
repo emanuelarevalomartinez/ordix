@@ -3,9 +3,8 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api.routes.router import api_router
-from app.core.exception_handlers import register_exception_handlers
 from app.core.telemetry import configure_telemetry
+from app.grpc.server import start_grpc_server, stop_grpc_server
 from app.kafka.producer import kafka_producer
 from app.kafka.consumer import kafka_consumer
 
@@ -20,9 +19,11 @@ async def lifespan(app: FastAPI):
     # Startup
     await kafka_producer.start()
     await kafka_consumer.start()
+    grpc_server = await start_grpc_server()
 
     yield
 
+    await stop_grpc_server(grpc_server)
     await kafka_consumer.stop()
     await kafka_producer.stop()
 
@@ -36,8 +37,6 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
-    register_exception_handlers(app)
-    app.include_router(api_router)
     configure_telemetry(app)
 
     return app

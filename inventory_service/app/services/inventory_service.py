@@ -4,30 +4,31 @@ import uuid
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import NotFoundError
+from app.core.exceptions import NotFoundError, ConflictError
 from app.enums.movement_reason import MovementReason
 from app.models.inventory_item import InventoryItem
 from app.models.inventory_movement import InventoryMovement
 from app.models.processed_event import ProcessedEvent
-from app.schemas.inventory import InventoryItemCreate
 
 logger = logging.getLogger(__name__)
 
 
 async def create_inventory(
     db: AsyncSession,
-    data: InventoryItemCreate,
+    *,
+    sku: str,
+    available_quantity: int,
 ) -> InventoryItem:
 
     existing = await db.scalar(
-        select(InventoryItem).where(InventoryItem.sku == data.sku)
+        select(InventoryItem).where(InventoryItem.sku == sku)
     )
     if existing is not None:
-        raise ValueError(f"Inventory item with sku={data.sku!r} already exists")
+        raise ConflictError(f"Inventory item with sku={sku!r} already exists")
 
     item = InventoryItem(
-        sku=data.sku,
-        available_quantity=data.available_quantity,
+        sku=sku,
+        available_quantity=available_quantity,
     )
 
     db.add(item)

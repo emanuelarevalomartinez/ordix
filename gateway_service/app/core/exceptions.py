@@ -28,3 +28,15 @@ class ValidationError(AppError):
 class BadRequestError(AppError):
     status_code = 400
     code = "bad_request"
+
+
+class GrpcGatewayError(AppError):
+    def __init__(
+        self,
+        message: str,
+        *,
+        status_code: int = 500,
+        code: str = "internal_error",
+    ) -> None:
+        super().__init__(message, code=code)
+        self.status_code = status_code
