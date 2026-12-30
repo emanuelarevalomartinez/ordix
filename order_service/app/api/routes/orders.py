@@ -23,6 +23,13 @@ async def create_order(
     order = await order_service.create_order(db, data)
     return OrderResponse.model_validate(order)
 
+@router.get(
+    "/generate-uuid",
+    status_code=status.HTTP_200_OK,
+)
+async def generate_uuid() -> dict[str, str]:
+    return {"uuid": str(uuid.uuid4())}
+
 
 @router.get(
     "/{order_id}",

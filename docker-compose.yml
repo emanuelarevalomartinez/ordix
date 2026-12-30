@@ -6,6 +6,7 @@ include:
   - ./order_service/docker-compose.yml
   - ./infrastructure/kafka/docker-compose.yml
   - ./infrastructure/jaeger/docker-compose.yml
+  - ./gateway_service/docker-compose.yml
 
 services:
   ordix-pgadmin:
