@@ -1,7 +1,6 @@
 name: ordix-gateway-service-backend
 
-services:
-
+# services:
 #  ordix-gateway-service-api:
 #    build:
 #      context: .
